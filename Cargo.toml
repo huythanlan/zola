@@ -1,0 +1,177 @@
+[package]
+name = "ctdozlite"
+version = "1.0.0"
+edition = "2021"
+authors = ["Zola Contributors"]
+description = "Lightweight, high-performance native Zalo PC client written in Rust"
+license = "MIT OR Apache-2.0"
+default-run = "zola"
+
+[patch.crates-io]
+egui-winit = { path = "vendor/egui-winit" }
+
+[dependencies]
+aes = "0.8"
+cbc = "0.1"
+cipher = "0.4"
+md-5 = "0.10"
+sha2 = "0.10"
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["cookies", "json", "rustls-tls"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "sync", "process"] }
+tokio-tungstenite = { version = "0.24", default-features = false, features = ["connect", "handshake", "rustls-tls-webpki-roots"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+aes-gcm = "0.10"
+chacha20 = "0.9"
+chacha20poly1305 = "0.10"
+curve25519-dalek = { version = "4", default-features = false, features = ["alloc", "zeroize"] }
+hkdf = "0.12"
+subtle = "2.6"
+flate2 = "1"
+generic-array = "0.14"
+anyhow = "1"
+qrcode = { version = "0.14.1", default-features = false }
+eframe = { version = "0.29", default-features = false, features = ["default_fonts", "glow"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico", "tiff", "tga", "qoi", "pnm"] }
+ratatui = "0.29"
+crossterm = "0.28"
+rusqlite = { version = "0.32", features = ["bundled", "blob"] }
+cpal = "0.15"
+opus = "0.3"
+rusty_mp3 = "1"
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+rsa = "0.9.10"
+lzma-rs = "0.3.0"
+zstd = "0.14.3"
+wasmtime = { version = "50.0.1", optional = true, default-features = false, features = ["runtime", "cranelift", "std", "anyhow"] }
+getrandom = { version = "0.3", features = ["std"] }
+zip = "9.4.2"
+quick-xml = "0.42.0"
+pdf-extract = "0.12.1"
+calamine = "0.38.0"
+cfb = "0.16.0"
+rhai = "1"
+tar = "0.4"
+zeroize = "1"
+jxl-oxide = { version = "0.12.6", default-features = false }
+hayro = "0.10.0"
+resvg = { version = "0.51.0", default-features = false, features = ["svgz", "raster-images"] }
+ctdozlite-native-video-codec = { path = "crates/native-video-codec" }
+ctdozlite-native-video-ingress = { path = "crates/native-video-ingress" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# StatusNotifierItem tray icon (GNOME AppIndicator extension, KDE, XFCE); pure-Rust D-Bus via zbus.
+ksni = "0.3"
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+# Drives the vendored IME translation in tests/ime_commit_integration.rs.
+egui-winit = { version = "0.29", default-features = false }
+raw-window-handle = "0.6"
+
+[target.'cfg(unix)'.dependencies]
+# `flock` for the single-instance GUI lock (already in the tree via other crates).
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Printing",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_Storage_Xps",
+    "Win32_System_JobObjects",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_UI_Controls",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["test-util"] }
+
+[lib]
+name = "zalo_rust"
+path = "src/lib.rs"
+
+[[bin]]
+name = "zola"
+path = "src/main.rs"
+
+[[bin]]
+name = "compare"
+path = "src/bin/compare.rs"
+
+[[bin]]
+name = "probe_media"
+path = "src/bin/probe_media.rs"
+
+[[bin]]
+name = "test_fetch"
+path = "src/bin/test_fetch.rs"
+
+[[bin]]
+name = "test_qr_tag"
+path = "src/bin/test_qr_tag.rs"
+
+[[bin]]
+name = "call_probe"
+path = "src/bin/call_probe.rs"
+
+[[bin]]
+name = "view_feed"
+path = "src/bin/view_feed.rs"
+
+[package.metadata.deb]
+name = "zola"
+maintainer = "Zola Contributors"
+copyright = "2026, Zola Contributors"
+license-file = ["LICENSE-MIT", "0"]
+depends = "libc6 (>= 2.31), libasound2 | libasound2t64, libx11-6, libxcb1, libxkbcommon0, libgl1"
+recommends = "ffmpeg, zenity, xclip, wl-clipboard, fonts-noto-core"
+section = "net"
+priority = "optional"
+assets = [
+    ["target/release/zola", "usr/bin/", "755"],
+    ["packaging/linux/zola", "usr/bin/", "755"],
+    ["packaging/linux/zola.desktop", "usr/share/applications/", "644"],
+    ["src/assets/app_icon.png", "usr/share/icons/hicolor/256x256/apps/zola.png", "644"],
+    ["README.md", "usr/share/doc/zola/README.md", "644"],
+]
+
+[features]
+default = []
+wasm-zproto = ["dep:wasmtime"]
+
+[profile.release]
+# Preserve PE debug/symbol metadata on Windows MSVC builds so unsigned binaries and
+# Inno Setup installers do not trigger Microsoft Defender's stripped-PE ML heuristics (#58).
+# Linux release jobs run `strip` explicitly in CI.
+strip = "none"
+
+[profile.preprod]
+inherits = "release"
+opt-level = 1
+codegen-units = 16
+incremental = true
+lto = false
+debug = 0
+
+[profile.dev]
+debug = 0
+codegen-units = 16
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.test]
+debug = 0
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

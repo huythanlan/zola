@@ -1,0 +1,50 @@
+# Rust build artifacts
+target/
+dist/
+
+# Compiled binaries and installers
+*.exe
+*.dll
+*.zip
+
+# Active session credentials and local databases
+session.json
+session*.json
+session*.bak
+accounts/
+threads_cache*.json
+app_settings.json
+app_lock.json
+theme.json
+custom_stickers.json
+autoreply_rules.json
+*.db
+*.db-shm
+*.db-wal
+*.crypt
+*.pem
+*.key
+
+# Runtime caches and logs
+cache/
+media/
+stickers_cache/
+dump/
+*.log
+*.log.*
+*.tmp
+*.bak
+*.lock
+sync_debug.log
+call_trace.log
+
+# Environment, IDE, and OS files
+.env
+.vscode/
+.idea/
+.cursor/
+.claude/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
